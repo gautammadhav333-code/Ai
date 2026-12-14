@@ -7,6 +7,10 @@ Original file is located at
     https://colab.research.google.com/drive/1IdCsLFHdKU38ddZ8GYebjOrvtqP1hDVW
 
 Creating data set
+
+7.1 Warming Up Exercise: Daily Time Allocation
+
+Task 1. Classify Study Time:
 """
 
 time_data = [
@@ -256,8 +260,95 @@ directory_structure = {
 
 print(calculate_directory_size(directory_structure))
 
-"""Solve all Dynamic Programming exercises
-Task 1 – Coin Change Problem
-Question: Given coin denominations and a target amount, find the minimum number of coins needed.
+"""Task 1 - Coin Change Problem:
+Scenario: Given a set of coin denominations and a target amount, find the minimum number
+of coins needed to make the amount. If it’s not possible, return - 1.
+Task:
+1. Write a function min_coins(coins, amount) that:
+• Uses DP to calculate the minimum number of coins needed to make up the
+amount.
+2. Test with coins = [1, 2, 5] and amount = 11. The result should be 3 (using coins
+[5, 5, 1]).
 """
 
+def min_coins(coins, amount):
+
+    dp = [float('inf')] * (amount + 1)
+
+    dp[0] = 0
+
+    for coin in coins:
+        for i in range(coin, amount + 1):
+            dp[i] = min(dp[i], dp[i - coin] + 1)
+
+    return dp[amount] if dp[amount] != float('inf') else -1
+
+coins = [1, 2, 5]
+amount = 11
+
+print("Minimum coins required:", min_coins(coins, amount))
+
+print("Test 2:", min_coins([2], 3))
+
+"""Task 2 - Longest Common Subsequence (LCS): Scenario: Given two strings, find the length of their longest common subsequence (LCS). This is useful in text comparison. Task:
+
+Write a function longest_common_subsequence(s1, s2) that: • Uses DP to find the length of the LCS of two strings s1 and s2.
+Test with strings like "abcde" and "ace"; the LCS length should be 3 ("ace").
+"""
+
+def longest_common_subsequence(s1, s2):
+
+    m = len(s1)
+    n = len(s2)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+
+            if s1[i - 1] == s2[j - 1]:
+                dp[i][j] = 1 + dp[i - 1][j - 1]
+
+            else:
+                dp[i][j] = max(dp[i - 1][j],
+                               dp[i][j - 1])
+
+    return dp[m][n]
+
+s1 = "abcde"
+s2 = "ace"
+
+print("Length of LCS:", longest_common_subsequence(s1, s2))
+
+"""Task 3 - 0/1 Knapsack Problem: Scenario: You have a list of items, each with a weight and a value. Given a weight capacity, maximize the total value of items you can carry without exceeding the weight capacity. Task:
+
+Write a function knapsack(weights, values, capacity) that: • Uses DP to determine the maximum value that can be achieved within the given weight capacity.
+
+Test with weights [1, 3, 4, 5], values [1, 4, 5, 7], and capacity 7. The re- sult should be 9.
+"""
+
+def knapsack(weights, values, capacity):
+
+    n = len(weights)
+
+    dp = [[0] * (capacity + 1) for _ in range(n + 1)]
+
+    for i in range(1, n + 1):
+        for w in range(capacity + 1):
+
+            if weights[i - 1] <= w:
+
+                dp[i][w] = max(
+                    values[i - 1] + dp[i - 1][w - weights[i - 1]],
+                    dp[i - 1][w]
+                )
+
+            else:
+                dp[i][w] = dp[i - 1][w]
+
+    return dp[n][capacity]
+
+weights = [1, 3, 4, 5]
+values = [1, 4, 5, 7]
+capacity = 7
+
+print("Maximum value:", knapsack(weights, values, capacity))
